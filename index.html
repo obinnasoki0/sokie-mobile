@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Anti-clickjacking (2026-11-13 audit): GitHub Pages can't send X-Frame-Options,
+       so the page stays hidden unless it is the top-level window. -->
+  <style id="anti-clickjack">html { display: none !important; }</style>
+  <script>
+    if (window.self === window.top) {
+      document.getElementById('anti-clickjack').remove();
+    } else {
+      window.top.location = window.self.location;
+    }
+  </script>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <!-- Clickjacking guard (security sweep 2026-11-04): GitHub Pages can't send
+       X-Frame-Options / frame-ancestors, so the page stays hidden unless it is
+       the top window; if another site frames it, it breaks out instead. -->
+  <style id="sokieFrameGuard">html { display: none !important; }</style>
+  <script>
+    if (window.self === window.top) {
+      document.getElementById('sokieFrameGuard').remove();
+    } else {
+      try { window.top.location = window.self.location; } catch (e) { /* sandboxed frame: stay hidden */ }
+    }
+  </script>
+  <!-- Homepage vs app (2026-12-02). New visitors on the bare homepage see the static Sokie
+       homepage (#sokie-landing, written by scripts/seo/build_seo_pages.py) and the app loads only
+       when they tap a button. Anyone signed in, any app link (#/..., ?start=, ?reset=, ?confirm=,
+       ?code=, ?join=...), the installed app and any deeper path go straight into the app.
+       Marketing tags (utm_*, s, ref, click ids) still show the homepage. -->
+  <script>
+    (function () {
+      var app = false;
+      try {
+        var l = window.location, base = new URL(document.baseURI).pathname;
+        if (l.hash && l.hash !== '#') app = true;
+        if (l.pathname !== base && l.pathname !== base + 'index.html') app = true;
+        new URLSearchParams(l.search).forEach(function (v, k) {
+          if (!/^(utm_[a-z]+|s|ref|fbclid|gclid|msclkid)$/.test(k)) app = true;
+        });
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) app = true;
+        for (var i = 0; i < localStorage.length; i++) {
+          if (/sb-.+-auth-token/.test(localStorage.key(i) || '')) { app = true; break; }
+        }
+      } catch (e) { app = true; }
+      if (app) document.documentElement.classList.add('sokie-app');
+    })();
+  </script>
+  <style>.sokie-app #sokie-landing { display: none !important; }</style>
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Post everyday errands and a vetted runner nearby does them: shopping, pickup and delivery, cleaning, assembly, moving help and more. Pay only when it's done, or earn by running errands.">
+  <!-- Search and link previews (SEO, founder 2026-11-24; Sokie is global, so no place names). -->
+  <link rel="canonical" href="https://mysokie.com/">
+  <!-- Bing Webmaster Tools verification (founder 2026-11-25). -->
+  <meta name="msvalidate.01" content="78CFB7F53EB17B784A17B066284942C2" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sokie">
+  <meta property="og:title" content="Sokie — everyday errands, done nearby">
+  <meta property="og:description" content="Post an errand, choose your price, and a vetted runner nearby does it. Pay only when it's done, or earn by running errands.">
+  <meta property="og:url" content="https://mysokie.com/">
+  <meta property="og:image" content="https://mysokie.com/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sokie — everyday errands, done nearby">
+  <meta name="twitter:description" content="Post an errand, choose your price, and a vetted runner nearby does it. Pay only when it's done.">
+  <meta name="twitter:image" content="https://mysokie.com/og-image.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://mysokie.com/#org","name":"Sokie","url":"https://mysokie.com/","logo":"https://mysokie.com/icons/Icon-512.png","email":"contact@mysokie.com"},{"@type":"WebSite","name":"Sokie","url":"https://mysokie.com/","publisher":{"@id":"https://mysokie.com/#org"}}]}</script>
+  <meta name="theme-color" content="#14211B">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sokie">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Install as an app (2026-10-30): the browser's install prompt is kept for
+       the in-app "Install Sokie" banner (Android / desktop Chrome & Edge);
+       iPhone has no prompt, so the banner shows Share -> Add to Home Screen. -->
+  <script>
+    window.sokieInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.sokieInstallPrompt = e; });
+    window.addEventListener('appinstalled', function () { window.sokieInstallPrompt = null; });
+    window.sokieInstallState = function () {
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (standalone) return 'installed';
+      if (window.sokieInstallPrompt) return 'prompt';
+      var ua = window.navigator.userAgent || '';
+      var ios = /iphone|ipad|ipod/i.test(ua) || (ua.indexOf('Macintosh') > -1 && 'ontouchend' in document);
+      return ios ? 'ios' : 'none';
+    };
+    window.sokieInstall = function () {
+      var p = window.sokieInstallPrompt;
+      if (!p) return;
+      p.prompt();
+      p.userChoice.finally(function () { window.sokieInstallPrompt = null; });
+    };
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Sokie — everyday errands, done nearby by vetted runners</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Cloudflare Turnstile (signup/sign-in bot protection, 2026-07-18).
+       Rendered explicitly from Dart via the helpers below -- see
+       lib/widgets/turnstile_widget.dart. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+  <script>
+    window.sokieRenderTurnstile = function (elementId, sitekey, cb) {
+      return turnstile.render('#' + elementId, {
+        sitekey: sitekey,
+        // 'interaction-only' keeps the widget invisible and runs the check in
+        // the background, only showing a checkbox if Cloudflare actually needs
+        // human interaction. Combined with managed mode this makes sign-in /
+        // sign-up / reset zero-friction for legitimate users while still
+        // issuing a token Supabase verifies server-side (founder direction
+        // 2026-10-02: reduce sign-in friction without dropping bot protection,
+        // which Supabase can't disable per-flow -- captcha is a global switch).
+        appearance: 'interaction-only',
+        callback: function (token) { cb(token); },
+        'expired-callback': function () { cb(''); },
+        'error-callback': function () { cb(''); },
+        'timeout-callback': function () { cb(''); }
+      });
+    };
+    window.sokieResetTurnstile = function (widgetId) {
+      try { turnstile.reset(widgetId); } catch (e) { }
+    };
+  </script>
+
+  <!-- Stripe.js for real card entry (2026-10-03). The publishable key is
+       fetched at runtime (stripe-config) and passed to sokieMountCard, so it's
+       never committed. Stripe.js must load from js.stripe.com. -->
+  <!-- Push notifications (OneSignal Web SDK v16, 2026-10-09). The worker lives
+       in its own sub-folder/scope so it never collides with Flutter's own
+       service worker; paths are derived from <base href> so the same build
+       works on GitHub Pages (/sokie-mobile/) and at a domain root (AWS). -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window._sokiePushReady = false;
+    window.sokiePushInit = function (appId, userId) {
+      return new Promise(function (resolve) {
+        OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            if (!window._sokiePushReady) {
+              var scope = new URL('push/onesignal/', document.baseURI).pathname;
+              await OneSignal.init({
+                appId: appId,
+                serviceWorkerParam: { scope: scope },
+                serviceWorkerPath: scope.replace(/^\//, '') + 'OneSignalSDKWorker.js',
+                allowLocalhostAsSecureOrigin: true,
+                autoResubscribe: true,
+                notifyButton: { enable: false }
+              });
+              window._sokiePushReady = true;
+            }
+            await OneSignal.login(userId);
+            resolve({ ok: true, permission: OneSignal.Notifications.permission, supported: OneSignal.Notifications.isPushSupported() });
+          } catch (e) {
+            resolve({ ok: false, error: (e && e.message) || String(e) });
+          }
+        });
+      });
+    };
+    // Must run from a tap: browsers block permission prompts otherwise.
+    window.sokiePushEnable = function () {
+      return new Promise(function (resolve) {
+        OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            await OneSignal.Notifications.requestPermission();
+            await OneSignal.User.PushSubscription.optIn();
+            resolve({ ok: true, permission: OneSignal.Notifications.permission });
+          } catch (e) {
+            resolve({ ok: false, error: (e && e.message) || String(e) });
+          }
+        });
+      });
+    };
+    window.sokiePushLogout = function () {
+      OneSignalDeferred.push(async function (OneSignal) { try { await OneSignal.logout(); } catch (e) {} });
+    };
+  </script>
+  <!-- Flutterwave (2026-10-31): pay-at-booking gateway for zones set to it.
+       Opens the inline modal with the params the server returned; resolves
+       {status, reference, message} like the Paystack popup. The server
+       re-verifies every payment with Flutterwave before acting on it. -->
+  <script src="https://checkout.flutterwave.com/v3.js" defer></script>
+  <script>
+    window.sokieFlutterwavePay = function (paramsJson) {
+      return new Promise(function (resolve) {
+        var done = false;
+        var finish = function (r) { if (!done) { done = true; resolve(r); } };
+        try {
+          var p = JSON.parse(paramsJson);
+          var modal = FlutterwaveCheckout(Object.assign({}, p, {
+            callback: function (res) {
+              var ok = res && (res.status === 'successful' || res.status === 'completed');
+              finish(ok ? { status: 'success', reference: res.tx_ref }
+                        : { status: 'error', message: 'Payment didn\'t go through.' });
+              try { modal.close(); } catch (e) {}
+            },
+            onclose: function (incomplete) { finish(incomplete === false ? { status: 'success', reference: p.tx_ref } : { status: 'cancel' }); }
+          }));
+        } catch (e) {
+          finish({ status: 'error', message: 'Flutterwave could not load. Check your connection and try again.' });
+        }
+      });
+    };
+  </script>
+  <!-- Paystack (Nigeria, 2026-10-08): in-page checkout for a transaction the
+       server already initialized; resolves {status, reference, message}. -->
+  <script src="https://js.paystack.co/v2/inline.js" defer></script>
+  <script>
+    window.sokiePaystackPay = function (accessCode) {
+      return new Promise(function (resolve) {
+        try {
+          var popup = new PaystackPop();
+          popup.resumeTransaction(accessCode, {
+            onSuccess: function (tx) { resolve({ status: 'success', reference: tx && tx.reference }); },
+            onCancel: function () { resolve({ status: 'cancel' }); },
+            onError: function (e) { resolve({ status: 'error', message: (e && e.message) || 'Payment failed.' }); }
+          });
+        } catch (e) {
+          resolve({ status: 'error', message: 'Paystack could not load. Check your connection and try again.' });
+        }
+      });
+    };
+  </script>
+  <script src="https://js.stripe.com/v3/" defer></script>
+  <script>
+    window._sokieStripe = null;
+    window._sokieCard = null;
+    window.sokieMountCard = function (elementId, publishableKey) {
+      try {
+        if (!window._sokieStripe) window._sokieStripe = Stripe(publishableKey);
+        var elements = window._sokieStripe.elements();
+        var card = elements.create('card', {
+          hidePostalCode: false,
+          style: { base: { fontSize: '16px', color: '#14211B', '::placeholder': { color: '#8A978D' } } }
+        });
+        card.mount('#' + elementId);
+        window._sokieCard = card;
+        return true;
+      } catch (e) { return false; }
+    };
+    // Returns a Promise resolving to { id } or { error }.
+    window.sokieCreatePaymentMethod = function () {
+      if (!window._sokieStripe || !window._sokieCard) return Promise.resolve({ error: 'Card form not ready.' });
+      return window._sokieStripe.createPaymentMethod({ type: 'card', card: window._sokieCard })
+        .then(function (res) { return res.error ? { error: res.error.message } : { id: res.paymentMethod.id }; })
+        .catch(function () { return { error: 'Could not read the card.' }; });
+    };
+  </script>
+
+  <!-- Auto-apply new deploys (founder report 2026-10-02: a stale cached build
+       kept sending sign-in requests without a captcha token). Flutter's
+       service worker installs a new build into a "waiting" state and keeps
+       serving the OLD cached bundle until every tab closes -- so users get
+       stuck on old code even after a hard refresh. Flutter's generated worker
+       honors a 'skipWaiting' message, so we nudge any waiting worker to
+       activate immediately, then reload once it takes control. Only reloads
+       when REPLACING an existing controller, so a brand-new first visit
+       (which is already fresh) doesn't double-load. -->
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (refreshing || !hadController) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      function nudge(sw) { if (sw) { try { sw.postMessage('skipWaiting'); } catch (e) {} } }
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg.waiting) nudge(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed') nudge(reg.waiting || nw);
+          });
+        });
+        try { reg.update(); } catch (e) {}
+      }).catch(function () {});
+    })();
+  </script>
+</head>
+<body>
+<!-- sokie-landing:start -->
+<div id="sokie-landing">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#14211B;--glow:#203A2E;--lime:#C6F135;--text:#F4F7F2;--muted:#A9B8AE;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:radial-gradient(1200px 600px at 80% -10%,var(--glow),var(--bg));line-height:1.6}#sokie-landing a{color:var(--lime)}#sokie-landing a:hover{opacity:.85}#sokie-landing .wrap{max-width:880px;margin:0 auto;padding:0 20px}#sokie-landing header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:12px;flex-wrap:wrap}#sokie-landing .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px}#sokie-landing nav{display:flex;flex-wrap:wrap;gap:6px 16px}#sokie-landing nav a{color:var(--muted);text-decoration:none;font-size:15px;white-space:nowrap}#sokie-landing nav a:hover{color:var(--text)}#sokie-landing h1,#sokie-landing h2,#sokie-landing h3,#sokie-landing h4{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:1.4em 0 .5em}#sokie-landing h1{font-size:clamp(32px,6vw,52px);margin-top:.6em}#sokie-landing h2{font-size:28px}#sokie-landing h3{font-size:21px}#sokie-landing .lede{font-size:19px;color:var(--muted);max-width:640px}#sokie-landing .btns{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}#sokie-landing .btn{display:inline-block;background:var(--lime);color:#14211B;font-weight:700;padding:13px 22px;border-radius:999px;text-decoration:none}#sokie-landing .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}#sokie-landing .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0}#sokie-landing .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;text-decoration:none;color:var(--text);display:block}#sokie-landing .card h3{margin:.1em 0 .3em;font-size:19px}#sokie-landing .card p{margin:0;color:var(--muted);font-size:15px}#sokie-landing .steps{counter-reset:s;list-style:none;padding:0}#sokie-landing .steps li{counter-increment:s;margin:12px 0;padding-left:44px;position:relative}#sokie-landing .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--lime);color:#14211B;font-weight:800;display:flex;align-items:center;justify-content:center}#sokie-landing blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid var(--lime);background:var(--card);border-radius:8px}#sokie-landing .crumbs{font-size:14px;color:var(--muted)}#sokie-landing .crumbs a{color:var(--muted)}#sokie-landing footer{margin:60px 0 30px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}#sokie-landing footer a{color:var(--muted);margin-right:14px}#sokie-landing .hero{padding:40px 0 10px}#sokie-landing .hero h1{font-size:clamp(38px,7vw,64px);margin:.3em 0 .3em}#sokie-landing .signin{font-size:15px;color:var(--muted)}#sokie-landing .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}#sokie-landing .why{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#sokie-landing .navbtn{border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--text)}#sokie-landing section{margin-top:44px}#sokie-landing ul.ex{columns:2 220px;padding-left:20px;color:var(--muted)}#sokie-landing details{border-bottom:1px solid var(--line);padding:12px 0}#sokie-landing summary{cursor:pointer;font-weight:600}#sokie-landing details p{color:var(--muted);margin:.6em 0 0}#sokie-landing .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}#sokie-landing .shot{margin:0}#sokie-landing .shot img{width:100%;height:auto;display:block;border-radius:28px;border:6px solid #0d1712;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(0,0,0,.35)}#sokie-landing .shot figcaption{font-size:15px;color:var(--muted);margin-top:12px}#sokie-landing .shot figcaption strong{display:block;color:var(--text);font-size:17px;margin-bottom:2px}@media(max-width:640px){#sokie-landing .shots{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}#sokie-landing .shot{scroll-snap-align:start}}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When am I charged?", "acceptedAnswer": {"@type": "Answer", "text": "Booking places a hold on your card, not a charge. You're charged only after the job is done and you confirm it, for the work actually done; the rest is released."}}, {"@type": "Question", "name": "How are runners vetted?", "acceptedAnswer": {"@type": "Answer", "text": "Every runner verifies their identity with a government ID and a live selfie, has a background check reviewed by the Sokie team, and is approved by the team before they can see a job."}}, {"@type": "Question", "name": "How do I set the price?", "acceptedAnswer": {"@type": "Answer", "text": "Choose a fixed price, make your own offer, or let runners bid. Emily, Sokie's assistant, suggests a fair price; runners decide whether to take the job."}}, {"@type": "Question", "name": "Can I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "Cancelling is free before a runner is assigned. Later cancellations may carry a fee, which the app shows before you confirm."}}, {"@type": "Question", "name": "Do runners keep their tips?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tips are optional and go 100% to the runner, with no fee or commission."}}]}</script>
+<div class="wrap">
+<header><a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 C 29 8, 16 23, 16 41 C 16 63, 50 92, 50 92 C 50 92, 84 63, 84 41 C 84 23, 71 8, 50 8 Z" fill="#C6F135"/><path d="M61.5 30 C 61.5 21.5, 38.5 21.5, 38.5 32 C 38.5 41.5, 61.5 40, 61.5 50.5 C 61.5 61, 38.5 61.5, 37.5 53.5" fill="none" stroke="#14211B" stroke-width="9.5" stroke-linecap="round"/></svg>Sokie</a>
+<nav><a href="/how-it-works/">How it works</a><a href="/errands/">Errands</a><a href="/services/">Services</a><a href="/become-a-runner/">Earn</a><a href="/help/">Help</a><a class="navbtn" href="/?start=signin" data-start="signin">Sign in</a></nav></header>
+<main>
+<section class="hero"><span class="pill">Everyday errands, done nearby</span>
+<h1>Get errands done, or earn running them</h1>
+<p class="lede">Post what you need, choose your price, and a vetted runner nearby takes care of it. Your card is held, not charged, until it's done and you confirm.</p>
+<div class="btns"><a class="btn" href="/?start=customer" data-start="customer">Post an errand</a><a class="btn ghost" href="/?start=runner" data-start="runner">Earn as a runner</a></div>
+<p class="signin">Already have an account? <a class="" href="/?start=signin" data-start="signin">Sign in</a> · Running a company? <a class="" href="/?start=business" data-start="business">Register your business</a></p></section>
+<section><h2>See the app</h2><p class="lede">Real screens from the Sokie app.</p><div class="shots"><figure class="shot"><picture><source srcset="/screens/app-home.webp" type="image/webp"><img src="/screens/app-home.jpg" alt="Sokie app home screen: &quot;What do you need done?&quot; with a box to describe the job and an Ask Emily button" width="600" height="1298" loading="lazy" decoding="async"></picture><figcaption><strong>Tell Emily what you need</strong>Describe the job in your own words. Emily maps it out and suggests a fair price.</figcaption></figure><figure class="shot"><picture><source srcset="/screens/app-pricing.webp" type="image/webp"><img src="/screens/app-pricing.jpg" alt="Sokie app posting screen with pricing options: Emily quote, Bids or Name price, plus date and arrival time" width="600" height="1298" loading="lazy" decoding="async"></picture><figcaption><strong>Choose how you pay</strong>Take Emily&#x27;s quote, let runners bid, or name your own price, then pick a day and time.</figcaption></figure><figure class="shot"><picture><source srcset="/screens/app-trust.webp" type="image/webp"><img src="/screens/app-trust.jpg" alt="Sokie app Trust and safety screen listing vetted runners, pay only when it is done, and proof on every job" width="600" height="1298" loading="lazy" decoding="async"></picture><figcaption><strong>Know who is coming</strong>Vetted runners, a hold instead of a charge, and photo or PIN proof on every job.</figcaption></figure></div></section>
+<section><h2>Why you can trust Sokie</h2><div class="grid why"><div class="card"><h3>Pay only when it&#x27;s done</h3><p>Booking places a hold on your card, not a charge. You&#x27;re charged after you confirm the job is done.</p></div><div class="card"><h3>Vetted runners</h3><p>Every runner verifies their ID with a live selfie and has a background check reviewed by the Sokie team.</p></div><div class="card"><h3>Proof on every job</h3><p>Runners take photos as they work, so you can see what was done.</p></div><div class="card"><h3>Your price</h3><p>Choose a fixed price, make your own offer, or let runners bid. Emily suggests a fair price.</p></div></div>
+<p><a href="/help/safety-and-trust/">How Sokie keeps you safe →</a></p></section>
+<section><h2>How it works</h2>
+<ol class="steps"><li><strong>Tell Emily what you need.</strong> Describe the errand in your own words, with photos if it helps.</li>
+<li><strong>Choose your price.</strong> A fixed price, your own offer, or bids from runners.</li>
+<li><strong>A vetted runner does it.</strong> They take photos as they work, and you can chat in the app.</li>
+<li><strong>Confirm, then pay.</strong> You're charged only after the job is done, for the work actually done.</li></ol>
+<p><a href="/how-it-works/">More on how Sokie works →</a></p></section>
+<section><h2>What Sokie can help with</h2><ul class="ex"><li>A weekly grocery shop from your list</li><li>A quick top-up of a few things you ran out of</li><li>Collecting an online order from a store counter</li><li>Picking up keys, documents or a forgotten bag</li><li>Dropping a prepaid return at a store or locker</li><li>Taking parcels to the post office or a carrier drop-off</li><li>Flat-pack bookshelves, desks and wardrobes</li><li>Bed frames and cribs</li><li>Setting up a new TV and streaming apps</li><li>Connecting a router, printer or smart speaker</li><li>Moving a couch, bed or appliance</li><li>Loading or unloading a van or truck</li></ul>
+<div class="grid"><a class="card" href="/errands/grocery-delivery/"><h3>Grocery pickup and delivery</h3><p>Share your list, set a budget, and a vetted runner nearby does the shopping. Pay for what&#x27;s actually bought, p…</p></a><a class="card" href="/errands/store-pickup-service/"><h3>Pickup and delivery, done for you</h3><p>Need something collected and brought to you? A vetted runner nearby picks it up and delivers it, with photos a…</p></a><a class="card" href="/errands/return-packages-for-me/"><h3>Returns and parcel drop-offs</h3><p>That return riding around in your trunk? A vetted runner nearby drops it off for you and sends a photo when it…</p></a><a class="card" href="/errands/furniture-assembly/"><h3>Furniture assembly help</h3><p>Flat-pack winning? A vetted runner nearby assembles your furniture, with photos of the finished job. Choose yo…</p></a><a class="card" href="/errands/tv-and-tech-setup/"><h3>Tech setup help at home</h3><p>New TV, router or smart speaker? A vetted runner nearby sets it up and gets it working. Choose your price and …</p></a><a class="card" href="/errands/help-moving-furniture/"><h3>Help moving furniture and heavy items</h3><p>Need extra hands for a couch, appliance or small move? Book vetted runners nearby, choose your price, and pay …</p></a></div><p><a href="/errands/">See every kind of errand →</a></p></section>
+<section><h2>Services</h2><div class="grid"><a class="card" href="/services/private-ride/"><h3>Private Ride (Taxi)</h3></a><a class="card" href="/services/shopping-store-runs/"><h3>Shopping &amp; Store Runs</h3></a><a class="card" href="/services/pickup-delivery/"><h3>Pickup &amp; Delivery</h3></a><a class="card" href="/services/other-custom-request/"><h3>Other / Custom Request</h3></a><a class="card" href="/services/wellness-personal-care/"><h3>Wellness &amp; Personal Care</h3></a><a class="card" href="/services/home-help/"><h3>Home Help</h3></a><a class="card" href="/services/cleaning/"><h3>Cleaning</h3></a><a class="card" href="/services/moving-heavy-lifting/"><h3>Moving &amp; Heavy Lifting</h3></a><a class="card" href="/services/assembly-setup/"><h3>Assembly &amp; Setup</h3></a><a class="card" href="/services/yard-outdoor/"><h3>Yard &amp; Outdoor</h3></a><a class="card" href="/services/waiting-line-standing/"><h3>Waiting &amp; Line Standing</h3></a><a class="card" href="/services/pet-care/"><h3>Pet Care</h3></a><a class="card" href="/services/vehicle-errands/"><h3>Vehicle Errands</h3></a><a class="card" href="/services/technology-help/"><h3>Technology Help</h3></a><a class="card" href="/services/personal-admin-help/"><h3>Personal &amp; Administrative Help</h3></a><a class="card" href="/services/events-parties/"><h3>Events &amp; Parties</h3></a><a class="card" href="/services/business-help/"><h3>Business Help</h3></a><a class="card" href="/services/local-checks-verification/"><h3>Local Checks &amp; Verification</h3></a><a class="card" href="/services/plumbing/"><h3>Plumbing</h3></a><a class="card" href="/services/electrical/"><h3>Electrical</h3></a><a class="card" href="/services/hvac/"><h3>HVAC</h3></a></div></section>
+<section><h2>Earn on your own schedule</h2>
+<p class="lede">Run everyday errands for people nearby. Pick the jobs that suit you, see your exact take-home before you accept, and keep 100% of tips.</p>
+<div class="grid"><a class="card" href="/errands/earn-money-running-errands/"><h3>Earn money running errands</h3><p>Pick the errands that suit you, see your exact take-home before you accept, and keep 100% of tips. Apply on So…</p></a><a class="card" href="/errands/flexible-side-gig/"><h3>A flexible side gig, on your terms</h3><p>Work when it suits you, near where you already are. Pick your jobs, see your take-home up front, counter low o…</p></a><a class="card" href="/errands/get-paid-to-walk-dogs/"><h3>Get paid to walk dogs and look after pets</h3><p>Love animals? Earn walking dogs, visiting pets and pet sitting for people nearby. See your take-home up front …</p></a></div>
+<div class="btns"><a class="btn" href="/?start=runner" data-start="runner">Apply to run</a><a class="btn ghost" href="/become-a-runner/">How earning works</a></div></section>
+<section><h2>Questions</h2><details><summary>When am I charged?</summary><p>Booking places a hold on your card, not a charge. You&#x27;re charged only after the job is done and you confirm it, for the work actually done; the rest is released.</p></details><details><summary>How are runners vetted?</summary><p>Every runner verifies their identity with a government ID and a live selfie, has a background check reviewed by the Sokie team, and is approved by the team before they can see a job.</p></details><details><summary>How do I set the price?</summary><p>Choose a fixed price, make your own offer, or let runners bid. Emily, Sokie&#x27;s assistant, suggests a fair price; runners decide whether to take the job.</p></details><details><summary>Can I cancel?</summary><p>Cancelling is free before a runner is assigned. Later cancellations may carry a fee, which the app shows before you confirm.</p></details><details><summary>Do runners keep their tips?</summary><p>Yes. Tips are optional and go 100% to the runner, with no fee or commission.</p></details><p><a href="/help/">Visit the Help Center →</a></p></section>
+<section><div class="btns"><a class="btn" href="/?start=customer" data-start="customer">Post an errand</a><a class="btn ghost" href="/?start=runner" data-start="runner">Earn as a runner</a></div></section>
+</main>
+<footer><a href="/about/">About</a><a href="/how-it-works/">How it works</a><a href="/services/">Services</a><a href="/become-a-runner/">Become a runner</a><a href="/help/">Help Center</a>
+<a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/runner-terms.html">Runner terms</a>
+<p>© 2026 Sokie · contact@mysokie.com</p></footer>
+</div></div>
+<!-- sokie-landing:end -->
+  <script>
+    // Loads the Flutter app: at once in app mode, otherwise when a homepage button is tapped
+    // (data-start = which sign-up screen to open: customer, runner, business, signin).
+    (function () {
+      function boot(start) {
+        if (window._sokieBooted) return;
+        window._sokieBooted = true;
+        if (start) {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('start', start);
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+          } catch (e) {}
+        }
+        document.documentElement.classList.add('sokie-app');
+        window.scrollTo(0, 0);
+        var s = document.createElement('script');
+        s.src = 'flutter_bootstrap.js';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+      window.sokieBoot = boot;
+      if (document.documentElement.classList.contains('sokie-app')) { boot(); return; }
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('[data-start]') : null;
+        if (!a) return;
+        e.preventDefault();
+        boot(a.getAttribute('data-start'));
+      });
+      // Warm the browser cache while people read, so the app opens quickly when they tap.
+      var warm = function () {
+        ['flutter_bootstrap.js', 'main.dart.js'].forEach(function (f) {
+          var l = document.createElement('link'); l.rel = 'prefetch'; l.href = f; document.head.appendChild(l);
+        });
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);
+    })();
+  </script>
+</body>
+</html>
