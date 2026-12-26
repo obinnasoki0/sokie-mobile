@@ -1,0 +1,29 @@
+# Sokie
+
+> Sokie (mysokie.com) is an errand and everyday-help marketplace. You tell Emily, Sokie's assistant, what you need, choose your price, and a vetted local runner does it: grocery and pharmacy pickups, deliveries, returns, furniture assembly, cleaning, moving help and more. People can also earn by running errands on their own schedule.
+
+Key facts:
+- Paying: in card-hold countries such as the US, booking places a hold on your card and you're charged only after the job is done and you confirm it. In Nigeria you pay at booking through Paystack, in naira, and Sokie holds the money until the job is done.
+- Every runner verifies their identity with a government ID and a live selfie, has a background check reviewed by the Sokie team, and is approved by the team before they can see a job.
+- Choose a fixed price, make your own offer, or let runners bid. Emily, Sokie's assistant, suggests a fair price; runners decide whether to take the job.
+- Cancelling is free before a runner is assigned. Later cancellations may carry a fee, which the app shows before you confirm.
+- Tips are optional and go 100% to the runner, with no fee or commission.
+- Runners pick the errands that suit them and see their exact take-home before they accept.
+- Bookings are open today in: Lagos, Nashville area, Pensacola area. In other cities you can sign up now; Sokie opens a city as people there join.
+
+## Main pages
+
+- [Home](https://mysokie.com/): what Sokie is and how to start
+- [How it works](https://mysokie.com/how-it-works/): posting an errand, pricing, paying when it's done
+- [Services](https://mysokie.com/services/): every kind of job you can book
+- [Everyday errands](https://mysokie.com/errands/): help with specific errands
+- [Errands near you](https://mysokie.com/errands-in/): city pages, where you can book and where you can sign up
+- [Become a runner](https://mysokie.com/become-a-runner/): how earning on Sokie works
+- [Help Center](https://mysokie.com/help/): answers about payments, safety, runners and accounts
+- [About](https://mysokie.com/about/)
+
+## Policies
+
+- [Terms](https://mysokie.com/terms.html)
+- [Privacy](https://mysokie.com/privacy.html)
+- [Runner terms](https://mysokie.com/runner-terms.html)
