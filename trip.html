@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Follow a Sokie trip</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<!-- Live location for a carpool trip (2026-12-13). Opened from a link a rider or driver sent to
+     someone they trust; the token in ?t= is the only key. Data: carpool-live edge function. -->
+<style>
+  :root { color-scheme: dark; --bg: #14211B; --card: rgba(255,255,255,.08); --line: rgba(255,255,255,.12);
+    --text: #F3F6F1; --muted: #A6B8AD; --lime: #C6F135; --red: #FF6B5E; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  header a { color: var(--text); text-decoration: none; font: 700 22px Georgia, serif; }
+  h1 { font: 700 26px/1.25 Georgia, serif; margin: 0 0 4px; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .live .dot { background: var(--lime); box-shadow: 0 0 0 0 rgba(198,241,53,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(198,241,53,0); } 100% { box-shadow: 0 0 0 0 rgba(198,241,53,0); } }
+  #map { height: 52vh; min-height: 280px; border-radius: 18px; border: 1px solid var(--line); margin: 16px 0; background: #1b2b23; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+  .row { margin: 2px 0; }
+  .label { color: var(--muted); font-size: 13px; }
+  a { color: var(--lime); }
+  .warn { border-color: rgba(255,107,94,.4); }
+  .warn strong { color: var(--red); }
+  .empty { display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 20px; height: 100%; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/Icon-192.png" width="32" height="32" alt=""><a href="/">Sokie</a></header>
+  <h1 id="title">Loading the trip…</h1>
+  <div id="status" class="status"><span class="dot"></span><span id="statusText"></span></div>
+  <div id="map"><div class="empty" id="mapEmpty">Waiting for a location…</div></div>
+  <div class="card" id="tripCard" hidden>
+    <div class="label">Trip</div>
+    <div class="row" id="tripWhen"></div>
+    <div class="row" id="tripRoute"></div>
+    <div class="row" id="tripWith"></div>
+    <div class="row" id="tripCar"></div>
+    <div class="row" id="mapsLink"></div>
+  </div>
+  <div class="card warn">
+    <strong>Think they're in danger?</strong> Call them first. If you can't reach them and you're worried,
+    call your local emergency number (911 in the US) and give them the location above.
+  </div>
+  <footer>Live location is shared only during the trip and stops on its own when the trip ends.
+    This page updates every 15 seconds.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  var API = 'https://yuingomretjukpbqocfa.supabase.co/functions/v1/carpool-live';
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var map = null, marker = null, circle = null, centered = false, timer = null;
+
+  function ago(iso) {
+    var s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return s + 's ago';
+    var m = Math.round(s / 60);
+    return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+  }
+  function niceDate(d) {
+    var dt = new Date(d + 'T12:00:00Z');
+    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  function setStatus(live, text) {
+    $('status').className = 'status' + (live ? ' live' : '');
+    $('statusText').textContent = text;
+  }
+  function showMap(p) {
+    if (!window.L) return;
+    if (!map) {
+      $('map').innerHTML = '';
+      map = L.map('map', { zoomControl: true, attributionControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    }
+    var ll = [p.lat, p.lng];
+    if (!marker) {
+      marker = L.circleMarker(ll, { radius: 9, color: '#14211B', weight: 3, fillColor: '#C6F135', fillOpacity: 1 }).addTo(map);
+      circle = L.circle(ll, { radius: p.accuracy_m || 0, color: '#C6F135', weight: 1, fillOpacity: 0.12 }).addTo(map);
+    } else {
+      marker.setLatLng(ll);
+      circle.setLatLng(ll).setRadius(p.accuracy_m || 0);
+    }
+    if (!centered) { map.setView(ll, 15); centered = true; } else if (!map.getBounds().contains(ll)) { map.panTo(ll); }
+    var link = $('mapsLink');
+    link.textContent = '';
+    var a = document.createElement('a');
+    a.href = 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Open this location in Google Maps';
+    link.appendChild(a);
+  }
+  function render(d) {
+    if (d.status !== 'live' || !d.trip) {
+      // Ended links carry no trip details (the server sends none).
+      $('title').textContent = 'This trip is no longer being shared';
+      $('tripCard').hidden = true;
+      setStatus(false, 'Sharing has ended');
+      if (!map) $('mapEmpty').textContent = 'Live location is no longer being shared for this trip.';
+      if (timer) { clearInterval(timer); timer = null; }
+      return;
+    }
+    var who = d.first_name || (d.role === 'driver' ? 'The driver' : 'The rider');
+    $('title').textContent = who + (d.role === 'driver' ? ' is driving a Sokie carpool' : ' is riding in a Sokie carpool');
+    $('tripCard').hidden = false;
+    $('tripWhen').textContent = niceDate(d.trip.date) + ' · leaves ' + d.trip.depart +
+      (d.trip.drive_minutes ? ' · about ' + d.trip.drive_minutes + ' min' : '');
+    $('tripRoute').textContent = d.trip.from + ' → ' + d.trip.to;
+    $('tripWith').textContent = d.driver_first_name ? 'Driver: ' + d.driver_first_name : '';
+    $('tripCar').textContent = d.car
+      ? 'Car: ' + [d.car.color, d.car.make_model].filter(Boolean).join(' ') + ' · plate ' + d.car.plate : '';
+    if (d.status !== 'live') {
+      setStatus(false, 'Sharing has ended');
+      if (!map) $('mapEmpty').textContent = 'Live location is no longer being shared for this trip.';
+      if (timer) { clearInterval(timer); timer = null; }
+      return;
+    }
+    if (d.position) {
+      setStatus(true, 'Live · updated ' + ago(d.position.located_at));
+      showMap(d.position);
+    } else {
+      setStatus(true, 'Sharing is on · waiting for their phone to send a location');
+    }
+  }
+  function load() {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) return render(j.data);
+        $('title').textContent = 'This link isn\'t valid';
+        setStatus(false, 'Ask the person who sent it for a new one.');
+        $('mapEmpty').textContent = '';
+        if (timer) { clearInterval(timer); timer = null; }
+      })
+      .catch(function () { setStatus(false, 'Can\'t reach Sokie right now — retrying…'); });
+  }
+  if (!/^[0-9a-f]{48}$/.test(token)) {
+    $('title').textContent = 'This link isn\'t valid';
+    setStatus(false, 'Ask the person who sent it for a new one.');
+    $('mapEmpty').textContent = '';
+    return;
+  }
+  load();
+  timer = setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>
